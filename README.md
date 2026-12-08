@@ -2,7 +2,7 @@
 
 TrIA es una aplicación web local que permite importar radiografías de tórax, ejecutar un modelo de clasificación preentrenado y consultar sus resultados. Incluye visualización Grad-CAM, historial de estudios e informes PDF con los datos de cada ejecución.
 
-**Trabajo académico — Grupo 8 · Proyecto de Inteligencia Artificial y Big Data (NF3).** El modelo se utiliza con fines experimentales: sus puntuaciones no están validadas para diagnóstico ni para establecer prioridades médicas.
+**Trabajo académico — Grupo 8 · Proyecto de Inteligencia Artificial y Big Data (NF4).** El modelo se utiliza con fines experimentales: sus puntuaciones no están validadas para diagnóstico ni para establecer prioridades médicas.
 
 ## Ejecutar en Windows
 
@@ -10,8 +10,8 @@ Se requiere **Git, Python 3.11 o 3.13 y conexión a Internet**. Copia este bloqu
 
 ```cmd
 cd /d "%USERPROFILE%"
-git clone https://github.com/webactiva-pro/RadioTriaje-IA.git RadioTriaje-NF3-evaluacion
-cd RadioTriaje-NF3-evaluacion
+git clone https://github.com/webactiva-pro/RadioTriaje-IA.git RadioTriaje-NF4-evaluacion
+cd RadioTriaje-NF4-evaluacion
 iniciar_tria_windows.cmd
 ```
 
@@ -20,6 +20,13 @@ El lanzador crea el entorno de Python, instala las dependencias y abre **http://
 Para empezar con **radiografías reales del conjunto público NIH**, abre la [muestra de 20 casos](examples/nih/README.md) y selecciona uno de los PNG que están en `examples/nih/radiografias/`. El resultado se obtiene con **Cargar imagen → Ejecutar análisis**. El historial permite reabrir análisis y descargar el informe PDF.
 
 Si el repositorio ya está clonado, usa `git pull --ff-only` desde su carpeta y ejecuta `iniciar_tria_windows.cmd`. El modo `iniciar_tria_windows.cmd demo` existe solo para pruebas del software sin cargar el modelo.
+
+## Novedades NF4
+
+- Selector de 20 muestras NIH: elegir muestra, pulsar Usar muestra, Cargar imagen y Analizar con IA.
+- Panel técnico de estado, contadores persistentes y métricas de la sesión.
+- Arranque posterior a la instalación: `arrancar_tria_rapido.cmd` (abrir http://127.0.0.1:8000).
+- [Guía final y evidencias de NF4](docs/NF4_GUIA_FINAL.md) y [registro de mejoras](docs/NF4_MEJORAS.md).
 
 ## Radiografías y resultados
 

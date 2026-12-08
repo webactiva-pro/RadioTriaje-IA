@@ -9,6 +9,8 @@ import os
 import re
 import subprocess
 import uuid
+from time import perf_counter
+from threading import Lock
 
 from fastapi import FastAPI, File, UploadFile, HTTPException, Request
 from fastapi.responses import FileResponse, Response
@@ -54,6 +56,9 @@ def create_app(storage_dir: Path | None = None, model_backend: str | None = None
     backend = create_backend(mode)
     software_revision = _revision()
     max_bytes = 12 * 1024 * 1024
+    metric_lock = Lock()
+    metrics = {'completed': 0, 'errors': 0, 'demo': 0, 'last_ms': None, 'total_ms': 0.0}
+    sample_dir = ROOT / 'examples' / 'nih' / 'radiografias'
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -91,6 +96,33 @@ def create_app(storage_dir: Path | None = None, model_backend: str | None = None
                 'real_medical_model_verified': mode == 'xrv' and getattr(backend, '_model', None) is not None,
                 'software_revision': software_revision,
                 'stats': db.counts(engine(request)), 'disclaimer': DISCLAIMER}
+
+    @app.get('/api/v1/monitoring')
+    def monitoring(request: Request):
+        with metric_lock:
+            snapshot = dict(metrics)
+        n = snapshot['completed'] + snapshot['errors'] + snapshot['demo']
+        return {'scope': 'process', 'status': 'ok', 'mode': mode,
+                'model_loaded': mode == 'xrv' and getattr(backend, '_model', None) is not None,
+                'database': 'sqlite', 'persisted': db.counts(engine(request)),
+                'session': {**snapshot, 'mean_ms': round(snapshot['total_ms'] / n, 2) if n else None}}
+
+    @app.get('/api/v1/examples')
+    def examples():
+        return sorted(p.name for p in sample_dir.glob('*.png') if p.is_file())
+
+    @app.get('/api/v1/examples/{name}')
+    def example(name: str):
+        if not re.fullmatch(r'[0-9]{8}_[0-9]{3}\.png', name):
+            raise HTTPException(404, detail='Ejemplo no disponible')
+        path = sample_dir / name
+        if not path.is_file() or path.resolve().parent != sample_dir.resolve():
+            raise HTTPException(404, detail='Ejemplo no disponible')
+        return FileResponse(path, media_type='image/png')
+
+    @app.get('/favicon.ico', include_in_schema=False)
+    def favicon():
+        return Response(status_code=204)
 
     @app.post('/api/v1/studies', status_code=201)
     async def upload_study(request: Request, file: UploadFile = File(...)):
@@ -143,6 +175,7 @@ def create_app(storage_dir: Path | None = None, model_backend: str | None = None
         study = db.get_study(engine(request), study_id)
         if not study:
             raise HTTPException(404, detail='Estudio no encontrado')
+        started = perf_counter()
         try:
             with Image.open(root / 'previews' / (study_id + '.png')) as img:
                 result = backend.infer(img)
@@ -150,6 +183,7 @@ def create_app(storage_dir: Path | None = None, model_backend: str | None = None
             LOG.exception('No se pudo ejecutar inferencia para estudio %s', study_id)
             result = Result(mode, backend.version, 'MODELO_NO_DISPONIBLE', {}, {},
                             'SIN_RESULTADO', 'Modelo no disponible; revisar pesos, dependencias y logs.')
+        elapsed = round((perf_counter() - started) * 1000, 2)
         record = {
             'id': str(uuid.uuid4()), 'study_id': study_id, 'created_at': db.utc_now(),
             'mode': result.mode, 'model_version': result.model_version,
@@ -163,6 +197,12 @@ def create_app(storage_dir: Path | None = None, model_backend: str | None = None
         db.insert_analysis(engine(request), record)
         if result.heatmap_png:
             (root / 'heatmaps' / (record['id'] + '.png')).write_bytes(result.heatmap_png)
+        with metric_lock:
+            key = {'EXPLORATORIO': 'completed', 'DEMO_SIN_IA': 'demo'}.get(result.status, 'errors')
+            metrics[key] += 1
+            metrics['last_ms'] = elapsed
+            metrics['total_ms'] += elapsed
+        LOG.info('analysis status=%s duration_ms=%.2f', result.status, elapsed)
         return _with_map(db.get_analysis(engine(request), record['id']))
 
     @app.get('/api/v1/studies/{study_id}/analyses')

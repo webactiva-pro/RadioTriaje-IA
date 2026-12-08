@@ -59,3 +59,6 @@ data/*
 .tria-local/
 evidencias_locales/
 .venv-tria/
+
+# Metadatos de instalacion Python
+*.egg-info/

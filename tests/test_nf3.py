@@ -311,7 +311,7 @@ def test_readme_contains_copyable_windows_cmd_start():
     commands = [line.strip() for line in block.splitlines() if line.strip()]
     assert commands == [
         'cd /d "%USERPROFILE%"',
-        'git clone https://github.com/webactiva-pro/RadioTriaje-IA.git RadioTriaje-NF3-evaluacion',
-        'cd RadioTriaje-NF3-evaluacion',
+        'git clone https://github.com/webactiva-pro/RadioTriaje-IA.git RadioTriaje-NF4-evaluacion',
+        'cd RadioTriaje-NF4-evaluacion',
         'iniciar_tria_windows.cmd',
     ]

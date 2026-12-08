@@ -52,6 +52,7 @@
           <div class="action-row"><span id="filename" class="filename">Ningún archivo seleccionado</span>
             <button class="button button-primary" id="upload-button" type="submit">Cargar imagen</button></div>
         </form>
+        <div class="nf4-examples"><label for="example-select">Muestras académicas NIH</label><select id="example-select"><option value="">Selecciona una muestra</option></select><button type="button" class="button button-ghost" id="example-load">Usar muestra</button></div>
         <div id="progress" class="status-line" role="status" aria-live="polite">Selecciona una imagen para empezar.</div>
 
         <div id="study" hidden>
@@ -93,8 +94,13 @@
         <button class="button button-ghost" id="refresh-history" type="button">Actualizar</button></div>
       <ul id="history" class="history-list" aria-label="Estudios registrados"></ul>
     </section>
-    <footer class="footer">TrIA · Grupo 8 <span>Proyecto de Inteligencia Artificial y Big Data · NF3</span></footer>
+    <section class="panel nf4-monitor" aria-labelledby="monitor-title">
+      <div class="panel-heading"><span class="section-num">04</span><div><h2 id="monitor-title">Monitorización técnica</h2><p>Contadores persistentes y métricas del proceso actual. No son métricas clínicas.</p></div><button type="button" class="button button-ghost" id="monitor-refresh">Actualizar</button></div>
+      <dl id="monitor-data" class="nf4-metrics" aria-live="polite"></dl>
+    </section>
+    <footer class="footer">TrIA · Grupo 8 <span>Proyecto de Inteligencia Artificial y Big Data · NF4</span></footer>
   </main>
   <script src="/assets/app.js" defer></script>
+  <script src="/assets/nf4.js" defer></script>
 </body>
 </html>
